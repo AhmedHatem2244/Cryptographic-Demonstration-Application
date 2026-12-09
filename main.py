@@ -1,0 +1,400 @@
+
+# ==========================================
+# CRYPTOGRAPHIC DEMONSTRATION APPLICATION
+# ==========================================
+
+from classical.caesar import (
+    encrypt_caesar,
+    decrypt_caesar
+)
+
+from classical.monoalphabetic import (
+    encrypt_monoalphabetic,
+    decrypt_monoalphabetic
+)
+
+from classical.playfair import (
+    encrypt_playfair,
+    decrypt_playfair
+)
+
+from classical.transposition import (
+    encrypt_rail_fence,
+    decrypt_rail_fence
+)
+
+from modern.des import (
+    encrypt_des,
+    decrypt_des
+)
+
+from modern.aes_gcm import (
+    generate_aes_key,
+    encrypt_aes_gcm,
+    decrypt_aes_gcm
+)
+
+
+# ==========================================
+# CAESAR CIPHER MENU
+# ==========================================
+
+def caesar_menu():
+
+    while True:
+
+        print("\n===== CAESAR CIPHER =====")
+        print("1. Encrypt")
+        print("2. Decrypt")
+        print("0. Back to Main Menu")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+
+            message = input("Enter your message: ")
+            key = input("Enter shift key: ")
+
+            try:
+                key = int(key)
+                result = encrypt_caesar(message, key)
+                print("\nCiphertext:", result)
+
+            except ValueError as error:
+                print("Error:", error)
+
+        elif choice == "2":
+
+            message = input("Enter ciphertext: ")
+            key = input("Enter shift key: ")
+
+            try:
+                key = int(key)
+                result = decrypt_caesar(message, key)
+                print("\nDecrypted message:", result)
+
+            except ValueError as error:
+                print("Error:", error)
+
+        elif choice == "0":
+            break
+
+        else:
+            print("Invalid choice. Try again.")
+
+
+# ==========================================
+# MONOALPHABETIC CIPHER MENU
+# ==========================================
+
+def monoalphabetic_menu():
+
+    while True:
+
+        print("\n===== MONOALPHABETIC CIPHER =====")
+        print("1. Encrypt")
+        print("2. Decrypt")
+        print("0. Back to Main Menu")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+
+            message = input("Enter your message: ")
+            key = input("Enter substitution key: ")
+
+            try:
+                result = encrypt_monoalphabetic(message, key)
+                print("\nCiphertext:", result)
+
+            except ValueError as error:
+                print("Error:", error)
+
+        elif choice == "2":
+
+            message = input("Enter ciphertext: ")
+            key = input("Enter substitution key: ")
+
+            try:
+                result = decrypt_monoalphabetic(message, key)
+                print("\nDecrypted message:", result)
+
+            except ValueError as error:
+                print("Error:", error)
+
+        elif choice == "0":
+            break
+
+        else:
+            print("Invalid choice. Try again.")
+
+
+# ==========================================
+# PLAYFAIR CIPHER MENU
+# ==========================================
+
+def playfair_menu():
+
+    while True:
+
+        print("\n===== PLAYFAIR CIPHER =====")
+        print("1. Encrypt")
+        print("2. Decrypt")
+        print("0. Back to Main Menu")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+
+            message = input("Enter your message: ")
+            key = input("Enter keyword: ")
+
+            try:
+                result = encrypt_playfair(message, key)
+                print("\nCiphertext:", result)
+
+            except ValueError as error:
+                print("Error:", error)
+
+        elif choice == "2":
+
+            message = input("Enter ciphertext: ")
+            key = input("Enter keyword: ")
+
+            try:
+                result = decrypt_playfair(message, key)
+                print("\nDecrypted message:", result)
+
+            except ValueError as error:
+                print("Error:", error)
+
+        elif choice == "0":
+            break
+
+        else:
+            print("Invalid choice. Try again.")
+
+
+# ==========================================
+# RAIL FENCE CIPHER MENU
+# ==========================================
+
+def transposition_menu():
+
+    while True:
+
+        print("\n===== RAIL FENCE CIPHER =====")
+        print("1. Encrypt")
+        print("2. Decrypt")
+        print("0. Back to Main Menu")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+
+            message = input("Enter your message: ")
+            key = input("Enter number of rails: ")
+
+            try:
+                key = int(key)
+                result = encrypt_rail_fence(message, key)
+                print("\nCiphertext:", result)
+
+            except ValueError as error:
+                print("Error:", error)
+
+        elif choice == "2":
+
+            message = input("Enter ciphertext: ")
+            key = input("Enter number of rails: ")
+
+            try:
+                key = int(key)
+                result = decrypt_rail_fence(message, key)
+                print("\nDecrypted message:", result)
+
+            except ValueError as error:
+                print("Error:", error)
+
+        elif choice == "0":
+            break
+
+        else:
+            print("Invalid choice. Try again.")
+
+
+# ==========================================
+# DES CIPHER MENU
+# ==========================================
+
+def des_menu():
+
+    while True:
+
+        print("\n===== DES CIPHER =====")
+        print("1. Encrypt")
+        print("2. Decrypt")
+        print("0. Back to Main Menu")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+
+            message = input("Enter your message: ")
+            key = input("Enter DES key (8 characters): ")
+
+            try:
+                result = encrypt_des(message, key)
+                print("\nCiphertext (HEX):")
+                print(result)
+
+            except ValueError as error:
+                print("Error:", error)
+
+        elif choice == "2":
+
+            ciphertext = input("Enter ciphertext (HEX): ")
+            key = input("Enter DES key (8 characters): ")
+
+            try:
+                result = decrypt_des(ciphertext, key)
+                print("\nDecrypted message:")
+                print(result)
+
+            except ValueError as error:
+                print("Error:", error)
+
+        elif choice == "0":
+            break
+
+        else:
+            print("Invalid choice. Try again.")
+
+
+# ==========================================
+# AES-128-GCM MENU
+# ==========================================
+
+def aes_gcm_menu():
+
+    while True:
+
+        print("\n===== AES-128-GCM CIPHER =====")
+        print("1. Encrypt")
+        print("2. Decrypt")
+        print("0. Back to Main Menu")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+
+            message = input("Enter your message: ")
+
+            try:
+
+                # Generate a new 128-bit AES key
+                key = generate_aes_key()
+
+                # Encrypt message
+                nonce, ciphertext = encrypt_aes_gcm(
+                    message,
+                    key
+                )
+
+                print("\n===== AES-128-GCM ENCRYPTION =====")
+
+                print("Original Message:", message)
+                print("AES Key (HEX):", key.hex().upper())
+                print("Key Size: 128 Bits (16 Bytes)")
+                print("Nonce (HEX):", nonce)
+                print("Ciphertext + Tag (HEX):", ciphertext)
+
+                print("\nSave the Key, Nonce and Ciphertext.")
+                print("They are required for decryption.")
+
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
+
+        elif choice == "2":
+
+            key_hex = input("Enter AES-128 Key (HEX): ")
+            nonce_hex = input("Enter Nonce (HEX): ")
+            ciphertext_hex = input("Enter Ciphertext (HEX): ")
+
+            try:
+
+                key = bytes.fromhex(key_hex)
+
+                result = decrypt_aes_gcm(
+                    nonce_hex,
+                    ciphertext_hex,
+                    key
+                )
+
+                print("\n===== AES-128-GCM DECRYPTION =====")
+                print("Decrypted Message:", result)
+
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
+
+        elif choice == "0":
+            break
+
+        else:
+            print("Invalid choice. Try again.")
+
+
+# ==========================================
+# MAIN MENU
+# ==========================================
+
+def main():
+
+    while True:
+
+        print("\n===================================")
+        print(" CRYPTOGRAPHIC DEMONSTRATION APP")
+        print("===================================")
+
+        print("1. Caesar Cipher")
+        print("2. Monoalphabetic Cipher")
+        print("3. Playfair Cipher")
+        print("4. Rail Fence Cipher")
+        print("5. DES Cipher")
+        print("6. AES-128-GCM Cipher")
+        print("0. Exit")
+
+        choice = input("\nChoose an algorithm: ")
+
+        if choice == "1":
+            caesar_menu()
+
+        elif choice == "2":
+            monoalphabetic_menu()
+
+        elif choice == "3":
+            playfair_menu()
+
+        elif choice == "4":
+            transposition_menu()
+
+        elif choice == "5":
+            des_menu()
+
+        elif choice == "6":
+            aes_gcm_menu()
+
+        elif choice == "0":
+            print("\nThank you for using the application!")
+            break
+
+        else:
+            print("\nInvalid choice. Please try again.")
+
+
+# ==========================================
+# PROGRAM ENTRY POINT
+# ==========================================
+
+if __name__ == "__main__":
+    main()
