@@ -34,6 +34,12 @@ from modern.aes_gcm import (
     decrypt_aes_gcm
 )
 
+from modern.rsa import (
+    generate_rsa_keys,
+    encrypt_rsa,
+    decrypt_rsa
+)
+
 
 # ==========================================
 # CAESAR CIPHER MENU
@@ -60,7 +66,7 @@ def caesar_menu():
                 result = encrypt_caesar(message, key)
                 print("\nCiphertext:", result)
 
-            except ValueError as error:
+            except (ValueError, TypeError) as error:
                 print("Error:", error)
 
         elif choice == "2":
@@ -73,7 +79,7 @@ def caesar_menu():
                 result = decrypt_caesar(message, key)
                 print("\nDecrypted message:", result)
 
-            except ValueError as error:
+            except (ValueError, TypeError) as error:
                 print("Error:", error)
 
         elif choice == "0":
@@ -107,7 +113,7 @@ def monoalphabetic_menu():
                 result = encrypt_monoalphabetic(message, key)
                 print("\nCiphertext:", result)
 
-            except ValueError as error:
+            except (ValueError, TypeError) as error:
                 print("Error:", error)
 
         elif choice == "2":
@@ -119,7 +125,7 @@ def monoalphabetic_menu():
                 result = decrypt_monoalphabetic(message, key)
                 print("\nDecrypted message:", result)
 
-            except ValueError as error:
+            except (ValueError, TypeError) as error:
                 print("Error:", error)
 
         elif choice == "0":
@@ -153,7 +159,7 @@ def playfair_menu():
                 result = encrypt_playfair(message, key)
                 print("\nCiphertext:", result)
 
-            except ValueError as error:
+            except (ValueError, TypeError) as error:
                 print("Error:", error)
 
         elif choice == "2":
@@ -165,7 +171,7 @@ def playfair_menu():
                 result = decrypt_playfair(message, key)
                 print("\nDecrypted message:", result)
 
-            except ValueError as error:
+            except (ValueError, TypeError) as error:
                 print("Error:", error)
 
         elif choice == "0":
@@ -200,7 +206,7 @@ def transposition_menu():
                 result = encrypt_rail_fence(message, key)
                 print("\nCiphertext:", result)
 
-            except ValueError as error:
+            except (ValueError, TypeError) as error:
                 print("Error:", error)
 
         elif choice == "2":
@@ -213,7 +219,7 @@ def transposition_menu():
                 result = decrypt_rail_fence(message, key)
                 print("\nDecrypted message:", result)
 
-            except ValueError as error:
+            except (ValueError, TypeError) as error:
                 print("Error:", error)
 
         elif choice == "0":
@@ -248,7 +254,7 @@ def des_menu():
                 print("\nCiphertext (HEX):")
                 print(result)
 
-            except ValueError as error:
+            except (ValueError, TypeError) as error:
                 print("Error:", error)
 
         elif choice == "2":
@@ -261,7 +267,7 @@ def des_menu():
                 print("\nDecrypted message:")
                 print(result)
 
-            except ValueError as error:
+            except (ValueError, TypeError) as error:
                 print("Error:", error)
 
         elif choice == "0":
@@ -345,6 +351,79 @@ def aes_gcm_menu():
 
 
 # ==========================================
+# RSA CIPHER MENU
+# ==========================================
+
+def rsa_menu():
+
+    print("\nGenerating RSA-2048 Keys...")
+
+    try:
+
+        private_key, public_key = generate_rsa_keys()
+
+        print("RSA Keys Generated Successfully!")
+
+    except (ValueError, TypeError) as error:
+
+        print("Error:", error)
+        return
+
+    while True:
+
+        print("\n===== RSA CIPHER =====")
+        print("1. Encrypt")
+        print("2. Decrypt")
+        print("0. Back to Main Menu")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+
+            message = input("Enter your message: ")
+
+            try:
+
+                ciphertext = encrypt_rsa(
+                    message,
+                    public_key
+                )
+
+                print("\n===== RSA ENCRYPTION =====")
+                print("Original Message:", message)
+                print("Ciphertext (HEX):")
+                print(ciphertext)
+
+                print("\nEncryption completed successfully!")
+
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
+
+        elif choice == "2":
+
+            ciphertext = input("Enter ciphertext (HEX): ")
+
+            try:
+
+                plaintext = decrypt_rsa(
+                    ciphertext,
+                    private_key
+                )
+
+                print("\n===== RSA DECRYPTION =====")
+                print("Decrypted Message:", plaintext)
+
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
+
+        elif choice == "0":
+            break
+
+        else:
+            print("Invalid choice. Try again.")
+
+
+# ==========================================
 # MAIN MENU
 # ==========================================
 
@@ -362,6 +441,7 @@ def main():
         print("4. Rail Fence Cipher")
         print("5. DES Cipher")
         print("6. AES-128-GCM Cipher")
+        print("7. RSA Cipher")
         print("0. Exit")
 
         choice = input("\nChoose an algorithm: ")
@@ -383,6 +463,9 @@ def main():
 
         elif choice == "6":
             aes_gcm_menu()
+
+        elif choice == "7":
+            rsa_menu()
 
         elif choice == "0":
             print("\nThank you for using the application!")
