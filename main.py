@@ -40,15 +40,18 @@ from modern.rsa import (
     decrypt_rsa
 )
 
+from modern.hybrid import (
+    encrypt_hybrid,
+    decrypt_hybrid
+)
+
 
 # ==========================================
 # CAESAR CIPHER MENU
 # ==========================================
 
 def caesar_menu():
-
     while True:
-
         print("\n===== CAESAR CIPHER =====")
         print("1. Encrypt")
         print("2. Decrypt")
@@ -57,7 +60,6 @@ def caesar_menu():
         choice = input("Choose an option: ")
 
         if choice == "1":
-
             message = input("Enter your message: ")
             key = input("Enter shift key: ")
 
@@ -70,7 +72,6 @@ def caesar_menu():
                 print("Error:", error)
 
         elif choice == "2":
-
             message = input("Enter ciphertext: ")
             key = input("Enter shift key: ")
 
@@ -94,9 +95,7 @@ def caesar_menu():
 # ==========================================
 
 def monoalphabetic_menu():
-
     while True:
-
         print("\n===== MONOALPHABETIC CIPHER =====")
         print("1. Encrypt")
         print("2. Decrypt")
@@ -105,7 +104,6 @@ def monoalphabetic_menu():
         choice = input("Choose an option: ")
 
         if choice == "1":
-
             message = input("Enter your message: ")
             key = input("Enter substitution key: ")
 
@@ -117,7 +115,6 @@ def monoalphabetic_menu():
                 print("Error:", error)
 
         elif choice == "2":
-
             message = input("Enter ciphertext: ")
             key = input("Enter substitution key: ")
 
@@ -140,9 +137,7 @@ def monoalphabetic_menu():
 # ==========================================
 
 def playfair_menu():
-
     while True:
-
         print("\n===== PLAYFAIR CIPHER =====")
         print("1. Encrypt")
         print("2. Decrypt")
@@ -151,7 +146,6 @@ def playfair_menu():
         choice = input("Choose an option: ")
 
         if choice == "1":
-
             message = input("Enter your message: ")
             key = input("Enter keyword: ")
 
@@ -163,7 +157,6 @@ def playfair_menu():
                 print("Error:", error)
 
         elif choice == "2":
-
             message = input("Enter ciphertext: ")
             key = input("Enter keyword: ")
 
@@ -186,9 +179,7 @@ def playfair_menu():
 # ==========================================
 
 def transposition_menu():
-
     while True:
-
         print("\n===== RAIL FENCE CIPHER =====")
         print("1. Encrypt")
         print("2. Decrypt")
@@ -197,7 +188,6 @@ def transposition_menu():
         choice = input("Choose an option: ")
 
         if choice == "1":
-
             message = input("Enter your message: ")
             key = input("Enter number of rails: ")
 
@@ -210,7 +200,6 @@ def transposition_menu():
                 print("Error:", error)
 
         elif choice == "2":
-
             message = input("Enter ciphertext: ")
             key = input("Enter number of rails: ")
 
@@ -234,9 +223,7 @@ def transposition_menu():
 # ==========================================
 
 def des_menu():
-
     while True:
-
         print("\n===== DES CIPHER =====")
         print("1. Encrypt")
         print("2. Decrypt")
@@ -245,7 +232,6 @@ def des_menu():
         choice = input("Choose an option: ")
 
         if choice == "1":
-
             message = input("Enter your message: ")
             key = input("Enter DES key (8 characters): ")
 
@@ -258,7 +244,6 @@ def des_menu():
                 print("Error:", error)
 
         elif choice == "2":
-
             ciphertext = input("Enter ciphertext (HEX): ")
             key = input("Enter DES key (8 characters): ")
 
@@ -282,9 +267,7 @@ def des_menu():
 # ==========================================
 
 def aes_gcm_menu():
-
     while True:
-
         print("\n===== AES-128-GCM CIPHER =====")
         print("1. Encrypt")
         print("2. Decrypt")
@@ -293,11 +276,9 @@ def aes_gcm_menu():
         choice = input("Choose an option: ")
 
         if choice == "1":
-
             message = input("Enter your message: ")
 
             try:
-
                 # Generate a new 128-bit AES key
                 key = generate_aes_key()
 
@@ -308,7 +289,6 @@ def aes_gcm_menu():
                 )
 
                 print("\n===== AES-128-GCM ENCRYPTION =====")
-
                 print("Original Message:", message)
                 print("AES Key (HEX):", key.hex().upper())
                 print("Key Size: 128 Bits (16 Bytes)")
@@ -322,13 +302,11 @@ def aes_gcm_menu():
                 print("Error:", error)
 
         elif choice == "2":
-
             key_hex = input("Enter AES-128 Key (HEX): ")
             nonce_hex = input("Enter Nonce (HEX): ")
             ciphertext_hex = input("Enter Ciphertext (HEX): ")
 
             try:
-
                 key = bytes.fromhex(key_hex)
 
                 result = decrypt_aes_gcm(
@@ -355,22 +333,17 @@ def aes_gcm_menu():
 # ==========================================
 
 def rsa_menu():
-
     print("\nGenerating RSA-2048 Keys...")
 
     try:
-
         private_key, public_key = generate_rsa_keys()
-
         print("RSA Keys Generated Successfully!")
 
     except (ValueError, TypeError) as error:
-
         print("Error:", error)
         return
 
     while True:
-
         print("\n===== RSA CIPHER =====")
         print("1. Encrypt")
         print("2. Decrypt")
@@ -379,11 +352,9 @@ def rsa_menu():
         choice = input("Choose an option: ")
 
         if choice == "1":
-
             message = input("Enter your message: ")
 
             try:
-
                 ciphertext = encrypt_rsa(
                     message,
                     public_key
@@ -400,11 +371,9 @@ def rsa_menu():
                 print("Error:", error)
 
         elif choice == "2":
-
             ciphertext = input("Enter ciphertext (HEX): ")
 
             try:
-
                 plaintext = decrypt_rsa(
                     ciphertext,
                     private_key
@@ -424,13 +393,92 @@ def rsa_menu():
 
 
 # ==========================================
+# HYBRID ENCRYPTION MENU
+# ==========================================
+
+def hybrid_menu():
+    print("\nGenerating RSA-2048 Keys for Hybrid Encryption...")
+
+    try:
+        private_key, public_key = generate_rsa_keys()
+        print("RSA Keys Generated Successfully!")
+
+    except (ValueError, TypeError) as error:
+        print("Error:", error)
+        return
+
+    encrypted_data = None
+
+    while True:
+        print("\n===== HYBRID ENCRYPTION =====")
+        print("1. Encrypt")
+        print("2. Decrypt")
+        print("0. Back to Main Menu")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+            message = input("Enter your message: ")
+
+            try:
+                encrypted_data = encrypt_hybrid(
+                    message,
+                    public_key
+                )
+
+                print("\n===== HYBRID ENCRYPTION RESULT =====")
+                print("Original Message:", message)
+
+                print(
+                    "Encrypted AES Key (HEX):",
+                    encrypted_data["encrypted_aes_key"]
+                )
+
+                print("Nonce (HEX):", encrypted_data["nonce"])
+
+                print(
+                    "Ciphertext (HEX):",
+                    encrypted_data["ciphertext"]
+                )
+
+                print("\nEncryption completed successfully!")
+
+            except (ValueError, TypeError) as error:
+                encrypted_data = None
+                print("Error:", error)
+
+        elif choice == "2":
+            if encrypted_data is None:
+                print("\nPlease encrypt a message first.")
+                continue
+
+            try:
+                decrypted_message = decrypt_hybrid(
+                    encrypted_data["encrypted_aes_key"],
+                    encrypted_data["nonce"],
+                    encrypted_data["ciphertext"],
+                    private_key
+                )
+
+                print("\n===== HYBRID DECRYPTION =====")
+                print("Decrypted Message:", decrypted_message)
+
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
+
+        elif choice == "0":
+            break
+
+        else:
+            print("Invalid choice. Try again.")
+
+
+# ==========================================
 # MAIN MENU
 # ==========================================
 
 def main():
-
     while True:
-
         print("\n===================================")
         print(" CRYPTOGRAPHIC DEMONSTRATION APP")
         print("===================================")
@@ -442,6 +490,7 @@ def main():
         print("5. DES Cipher")
         print("6. AES-128-GCM Cipher")
         print("7. RSA Cipher")
+        print("8. Hybrid Encryption")
         print("0. Exit")
 
         choice = input("\nChoose an algorithm: ")
@@ -466,6 +515,9 @@ def main():
 
         elif choice == "7":
             rsa_menu()
+
+        elif choice == "8":
+            hybrid_menu()
 
         elif choice == "0":
             print("\nThank you for using the application!")
