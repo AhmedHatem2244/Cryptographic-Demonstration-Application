@@ -45,6 +45,13 @@ from modern.hybrid import (
     decrypt_hybrid
 )
 
+from modern.sha256 import hash_message
+
+from modern.hmac_sha256 import (
+    generate_hmac,
+    verify_hmac
+)
+
 
 # ==========================================
 # CAESAR CIPHER MENU
@@ -279,10 +286,8 @@ def aes_gcm_menu():
             message = input("Enter your message: ")
 
             try:
-                # Generate a new 128-bit AES key
                 key = generate_aes_key()
 
-                # Encrypt message
                 nonce, ciphertext = encrypt_aes_gcm(
                     message,
                     key
@@ -474,6 +479,97 @@ def hybrid_menu():
 
 
 # ==========================================
+# SHA-256 MENU
+# ==========================================
+
+def sha256_menu():
+    while True:
+        print("\n===== SHA-256 HASHING =====")
+        print("1. Generate SHA-256 Hash")
+        print("0. Back to Main Menu")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+            message = input("Enter your message: ")
+
+            try:
+                result = hash_message(message)
+
+                print("\n===== SHA-256 RESULT =====")
+                print("Original Message:", message)
+                print("SHA-256 Hash:", result)
+
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
+
+        elif choice == "0":
+            break
+
+        else:
+            print("Invalid choice. Try again.")
+
+
+# ==========================================
+# HMAC-SHA256 MENU
+# ==========================================
+
+def hmac_menu():
+    while True:
+        print("\n===== HMAC-SHA256 =====")
+        print("1. Generate HMAC")
+        print("2. Verify HMAC")
+        print("0. Back to Main Menu")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+            message = input("Enter your message: ")
+            key = input("Enter your secret key: ")
+
+            try:
+                result = generate_hmac(
+                    message,
+                    key.encode("utf-8")
+                )
+
+                print("\n===== HMAC-SHA256 RESULT =====")
+                print("Original Message:", message)
+                print("HMAC:", result)
+
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
+
+        elif choice == "2":
+            message = input("Enter your message: ")
+            key = input("Enter your secret key: ")
+            received_hmac = input("Enter received HMAC: ")
+
+            try:
+                is_valid = verify_hmac(
+                    message,
+                    key.encode("utf-8"),
+                    received_hmac
+                )
+
+                print("\n===== HMAC VERIFICATION =====")
+
+                if is_valid:
+                    print("HMAC is valid. Message is authenticated.")
+                else:
+                    print("HMAC is invalid. Verification failed.")
+
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
+
+        elif choice == "0":
+            break
+
+        else:
+            print("Invalid choice. Try again.")
+
+
+# ==========================================
 # MAIN MENU
 # ==========================================
 
@@ -491,6 +587,8 @@ def main():
         print("6. AES-128-GCM Cipher")
         print("7. RSA Cipher")
         print("8. Hybrid Encryption")
+        print("9. SHA-256 Hashing")
+        print("10. HMAC-SHA256")
         print("0. Exit")
 
         choice = input("\nChoose an algorithm: ")
@@ -518,6 +616,12 @@ def main():
 
         elif choice == "8":
             hybrid_menu()
+
+        elif choice == "9":
+            sha256_menu()
+
+        elif choice == "10":
+            hmac_menu()
 
         elif choice == "0":
             print("\nThank you for using the application!")
