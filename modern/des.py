@@ -1,5 +1,3 @@
-
-# -*- coding: utf-8 -*-
 """
 DES - Manual Implementation
 Based on the instructor's implementation.
@@ -8,10 +6,6 @@ Extended to support text encryption and decryption.
 
 import secrets
 
-
-# ==========================================
-# DES TABLES
-# ==========================================
 
 IP = [
     58, 50, 42, 34, 26, 18, 10, 2,
@@ -81,10 +75,6 @@ SHIFTS = [
 ]
 
 
-# ==========================================
-# S-BOXES
-# ==========================================
-
 SBOXES = [
     [
         [14,4,13,1,2,15,11,8,3,10,6,12,5,9,0,7],
@@ -137,122 +127,65 @@ SBOXES = [
 ]
 
 
-# ==========================================
-# DES CORE FUNCTIONS
-# ==========================================
-
 def permute(value, table, input_size):
     result = 0
-
     for position in table:
-        result = (
-            (result << 1) |
-            ((value >> (input_size - position)) & 1)
-        )
-
+        result = (result << 1) | ((value >> (input_size - position)) & 1)
     return result
 
 
 def left_rotate(value, shifts, width=28):
     shifts %= width
     mask = (1 << width) - 1
-
-    return (
-        ((value << shifts) |
-         (value >> (width - shifts))) & mask
-    )
+    return ((value << shifts) | (value >> (width - shifts))) & mask
 
 
 def generate_round_keys(key):
     key56 = permute(key, PC1, 64)
-
     C = key56 >> 28
     D = key56 & ((1 << 28) - 1)
-
     round_keys = []
-
     for shift in SHIFTS:
         C = left_rotate(C, shift)
         D = left_rotate(D, shift)
-
-        combined = (C << 28) | D
-
-        subkey = permute(combined, PC2, 56)
-
-        round_keys.append(subkey)
-
+        round_keys.append(permute((C << 28) | D, PC2, 56))
     return round_keys
 
 
 def feistel_function(R, subkey):
-    expanded = permute(R, E, 32)
-
-    mixed = expanded ^ subkey
-
+    mixed = permute(R, E, 32) ^ subkey
     substituted = 0
-
     for i in range(8):
-
-        shift = 42 - 6 * i
-
-        six_bits = (mixed >> shift) & 0b111111
-
-        row = (
-            ((six_bits & 0b100000) >> 4) |
-            (six_bits & 1)
-        )
-
+        six_bits = (mixed >> (42 - 6 * i)) & 0b111111
+        row = ((six_bits & 0b100000) >> 4) | (six_bits & 1)
         column = (six_bits >> 1) & 0b1111
-
-        four_bit = SBOXES[i][row][column]
-
-        substituted = (
-            (substituted << 4) | four_bit
-        )
-
+        substituted = (substituted << 4) | SBOXES[i][row][column]
     return permute(substituted, P, 32)
 
 
 def des_block(block, round_keys):
     block = permute(block, IP, 64)
-
     L = block >> 32
     R = block & 0xFFFFFFFF
-
     for subkey in round_keys:
         L, R = R, L ^ feistel_function(R, subkey)
-
-    preoutput = (R << 32) | L
-
-    return permute(preoutput, FP, 64)
+    return permute((R << 32) | L, FP, 64)
 
 
 def des_encrypt_block(plaintext, key):
-    round_keys = generate_round_keys(key)
-
-    return des_block(plaintext, round_keys)
+    return des_block(plaintext, generate_round_keys(key))
 
 
 def des_decrypt_block(ciphertext, key):
-    round_keys = generate_round_keys(key)
+    return des_block(ciphertext, generate_round_keys(key)[::-1])
 
-    return des_block(ciphertext, round_keys[::-1])
-
-
-# ==========================================
-# TEXT ENCRYPTION HELPERS
-# ==========================================
 
 def validate_text_key(key):
-
     if not isinstance(key, str):
         raise ValueError("Key must be a string.")
-
     key_bytes = key.encode("utf-8")
-
     if len(key_bytes) != 8:
         raise ValueError("DES key must be exactly 8 bytes.")
-
     return int.from_bytes(key_bytes, "big")
 
 
@@ -260,115 +193,57 @@ def xor_blocks(block1, block2):
     return bytes(a ^ b for a, b in zip(block1, block2))
 
 
-# ==========================================
-# DES TEXT ENCRYPTION (CBC MODE)
-# ==========================================
-
 def encrypt_des(message, key):
-
     if not isinstance(message, str):
         raise ValueError("Message must be a string.")
-
     des_key = validate_text_key(key)
-
     plaintext = message.encode("utf-8")
-
     # PKCS7 Padding
     padding_length = 8 - (len(plaintext) % 8)
-
     plaintext += bytes([padding_length]) * padding_length
-
     # Random Initialization Vector
     iv = secrets.token_bytes(8)
-
+    round_keys = generate_round_keys(des_key)
     previous_block = iv
-
     ciphertext = b""
-
     for i in range(0, len(plaintext), 8):
-
-        block = plaintext[i:i + 8]
-
-        mixed_block = xor_blocks(block, previous_block)
-
-        block_int = int.from_bytes(mixed_block, "big")
-
-        encrypted_int = des_encrypt_block(block_int, des_key)
-
-        encrypted_block = encrypted_int.to_bytes(8, "big")
-
-        ciphertext += encrypted_block
-
-        previous_block = encrypted_block
-
+        mixed = xor_blocks(plaintext[i:i + 8], previous_block)
+        encrypted = des_block(int.from_bytes(mixed, "big"), round_keys)
+        previous_block = encrypted.to_bytes(8, "big")
+        ciphertext += previous_block
     return (iv + ciphertext).hex().upper()
 
 
-# ==========================================
-# DES TEXT DECRYPTION (CBC MODE)
-# ==========================================
-
 def decrypt_des(ciphertext, key):
-
     des_key = validate_text_key(key)
-
     if not isinstance(ciphertext, str):
         raise ValueError("Ciphertext must be a string.")
-
     try:
-
         encrypted_data = bytes.fromhex(ciphertext)
-
         if len(encrypted_data) < 16:
             raise ValueError("Invalid ciphertext.")
-
         if len(encrypted_data) % 8 != 0:
             raise ValueError("Invalid ciphertext length.")
-
         # Extract IV
         iv = encrypted_data[:8]
-
         encrypted_message = encrypted_data[8:]
-
+        round_keys = generate_round_keys(des_key)[::-1]
         previous_block = iv
-
         plaintext = b""
-
         for i in range(0, len(encrypted_message), 8):
-
             block = encrypted_message[i:i + 8]
-
-            block_int = int.from_bytes(block, "big")
-
-            decrypted_int = des_decrypt_block(
-                block_int, des_key
-            )
-
-            decrypted_block = decrypted_int.to_bytes(8, "big")
-
-            original_block = xor_blocks(
-                decrypted_block, previous_block
-            )
-
-            plaintext += original_block
-
+            decrypted = des_block(int.from_bytes(block, "big"), round_keys)
+            plaintext += xor_blocks(decrypted.to_bytes(8, "big"), previous_block)
             previous_block = block
-
         # Remove PKCS7 Padding
         padding_length = plaintext[-1]
-
         if padding_length < 1 or padding_length > 8:
             raise ValueError("Invalid padding.")
-
         if plaintext[-padding_length:] != bytes([padding_length]) * padding_length:
             raise ValueError("Invalid padding.")
-
         plaintext = plaintext[:-padding_length]
-
         return plaintext.decode("utf-8")
-
     except (ValueError, UnicodeDecodeError) as error:
-
         raise ValueError(
             "Decryption failed. Check the key or ciphertext."
         ) from error
