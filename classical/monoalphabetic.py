@@ -4,11 +4,9 @@ from string import ascii_uppercase as ALPHABET
 def validate_key(key):
     if not isinstance(key, str):
         raise ValueError("Key must be a string.")
-
     key = key.upper()
     if len(key) != 26 or set(key) != set(ALPHABET):
         raise ValueError("Key must contain 26 unique English letters.")
-
     return key
 
 
