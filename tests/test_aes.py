@@ -1,64 +1,57 @@
+import unittest
 
 from modern.aes_gcm import (
     generate_aes_key,
     encrypt_aes_gcm,
-    decrypt_aes_gcm
+    decrypt_aes_gcm,
 )
 
-# Generate AES-128 Key
-key = generate_aes_key()
 
-assert len(key) == 16
+class TestAESGCM(unittest.TestCase):
 
-message = "HELLO WORLD"
+    def setUp(self):
+        self.key = generate_aes_key()
 
-# Encryption
-nonce, ciphertext = encrypt_aes_gcm(message, key)
+    def test_key_generation(self):
+        self.assertIsInstance(self.key, bytes)
+        self.assertEqual(len(self.key), 16)
 
-print("========== AES-128-GCM ENCRYPTION ==========")
+    def test_encryption_and_decryption(self):
+        message = "HELLO WORLD"
+        nonce, ciphertext = encrypt_aes_gcm(message, self.key)
+        recovered = decrypt_aes_gcm(nonce, ciphertext, self.key)
+        self.assertEqual(recovered, message)
 
-print("Original Message:", message)
-print("AES Key:", key.hex().upper())
-print("Key Size:", len(key) * 8, "Bits")
-print("Nonce:", nonce)
-print("Ciphertext + Tag:", ciphertext)
+    def test_second_example(self):
+        message = "Ahmed 34d43#9A"
+        nonce, ciphertext = encrypt_aes_gcm(message, self.key)
+        recovered = decrypt_aes_gcm(nonce, ciphertext, self.key)
+        self.assertEqual(recovered, message)
 
-# Decryption
-recovered = decrypt_aes_gcm(nonce, ciphertext, key)
+    def test_empty_message(self):
+        nonce, ciphertext = encrypt_aes_gcm("", self.key)
+        self.assertEqual(decrypt_aes_gcm(nonce, ciphertext, self.key), "")
 
-print("\nRecovered Message:", recovered)
+    def test_wrong_key_rejected(self):
+        nonce, ciphertext = encrypt_aes_gcm("HELLO WORLD", self.key)
+        wrong_key = generate_aes_key()
+        with self.assertRaises(ValueError):
+            decrypt_aes_gcm(nonce, ciphertext, wrong_key)
 
-assert recovered == message
+    def test_modified_ciphertext_rejected(self):
+        nonce, ciphertext = encrypt_aes_gcm("HELLO WORLD", self.key)
+        modified = bytearray.fromhex(ciphertext)
+        modified[0] ^= 1
+        with self.assertRaises(ValueError):
+            decrypt_aes_gcm(nonce, modified.hex().upper(), self.key)
 
-
-# Test 1: Wrong Key
-print("\n========== WRONG KEY TEST ==========")
-
-wrong_key = generate_aes_key()
-
-try:
-    decrypt_aes_gcm(nonce, ciphertext, wrong_key)
-    print("Test Failed: Wrong key was accepted!")
-
-except ValueError:
-    print("Test Passed: Wrong key rejected!")
-
-
-# Test 2: Modified Ciphertext
-print("\n========== MODIFIED CIPHERTEXT TEST ==========")
-
-modified_bytes = bytearray.fromhex(ciphertext)
-
-modified_bytes[0] ^= 1
-
-modified_ciphertext = modified_bytes.hex().upper()
-
-try:
-    decrypt_aes_gcm(nonce, modified_ciphertext, key)
-    print("Test Failed: Modified data was accepted!")
-
-except ValueError:
-    print("Test Passed: Modified data rejected!")
+    def test_wrong_nonce_rejected(self):
+        nonce, ciphertext = encrypt_aes_gcm("HELLO WORLD", self.key)
+        modified_nonce = bytearray.fromhex(nonce)
+        modified_nonce[0] ^= 1
+        with self.assertRaises(ValueError):
+            decrypt_aes_gcm(modified_nonce.hex().upper(), ciphertext, self.key)
 
 
-print("\nAll AES-128-GCM tests completed.")
+if __name__ == "__main__":
+    unittest.main()

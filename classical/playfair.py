@@ -1,154 +1,64 @@
-
 ALPHABET = "ABCDEFGHIKLMNOPQRSTUVWXYZ"
 
 
+def clean_text(text):
+    return "".join("I" if c == "J" else c for c in text.upper() if "A" <= c <= "Z")
+
+
 def create_matrix(key):
-    key = key.upper()
-
-    # Keep English letters only
-    key_letters = ""
-
-    for char in key:
-        if char in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
-            if char == "J":
-                char = "I"
-
-            if char not in key_letters:
-                key_letters += char
-
-    if key_letters == "":
+    key_letters = clean_text(key)
+    if not key_letters:
         raise ValueError("Key must contain English letters.")
 
-    # Add the remaining alphabet letters
-    for char in ALPHABET:
-        if char not in key_letters:
-            key_letters += char
-
-    # Create a 5x5 matrix
-    matrix = []
-
-    for i in range(0, 25, 5):
-        row = list(key_letters[i:i + 5])
-        matrix.append(row)
-
-    return matrix
+    letters = list(dict.fromkeys(key_letters + ALPHABET))
+    return [letters[i:i + 5] for i in range(0, 25, 5)]
 
 
 def prepare_text(message):
-    # Keep English letters only and convert to uppercase
-    text = ""
-
-    for char in message.upper():
-        if char in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
-            if char == "J":
-                char = "I"
-
-            text += char
-
-    # Split text into pairs
+    text = clean_text(message)
     pairs = []
     i = 0
 
     while i < len(text):
         first = text[i]
-
-        if i + 1 >= len(text):
+        if i + 1 == len(text) or first == text[i + 1]:
             filler = "Q" if first == "X" else "X"
             pairs.append(first + filler)
             i += 1
-
         else:
-            second = text[i + 1]
-
-            if first == second:
-                filler = "Q" if first == "X" else "X"
-                pairs.append(first + filler)
-                i += 1
-            else:
-                pairs.append(first + second)
-                i += 2
+            pairs.append(first + text[i + 1])
+            i += 2
 
     return pairs
 
 
-def find_position(matrix, letter):
-    for row in range(5):
-        for col in range(5):
-            if matrix[row][col] == letter:
-                return row, col
+def _process_pairs(matrix, pairs, shift):
+    pos = {matrix[r][c]: (r, c) for r in range(5) for c in range(5)}
+    result = []
 
-    raise ValueError("Letter not found in matrix.")
+    for a, b in pairs:
+        r1, c1 = pos[a]
+        r2, c2 = pos[b]
+
+        if r1 == r2:
+            result.append(matrix[r1][(c1 + shift) % 5] + matrix[r2][(c2 + shift) % 5])
+        elif c1 == c2:
+            result.append(matrix[(r1 + shift) % 5][c1] + matrix[(r2 + shift) % 5][c2])
+        else:
+            result.append(matrix[r1][c2] + matrix[r2][c1])
+
+    return "".join(result)
 
 
 def encrypt_playfair(message, key):
-    matrix = create_matrix(key)
-    pairs = prepare_text(message)
-
-    result = ""
-
-    for pair in pairs:
-        first = pair[0]
-        second = pair[1]
-
-        row1, col1 = find_position(matrix, first)
-        row2, col2 = find_position(matrix, second)
-
-        # Same row: move right
-        if row1 == row2:
-            result += matrix[row1][(col1 + 1) % 5]
-            result += matrix[row2][(col2 + 1) % 5]
-
-        # Same column: move down
-        elif col1 == col2:
-            result += matrix[(row1 + 1) % 5][col1]
-            result += matrix[(row2 + 1) % 5][col2]
-
-        # Rectangle rule
-        else:
-            result += matrix[row1][col2]
-            result += matrix[row2][col1]
-
-    return result
+    return _process_pairs(create_matrix(key), prepare_text(message), 1)
 
 
 def decrypt_playfair(message, key):
     matrix = create_matrix(key)
-
-    # Keep English letters only
-    text = ""
-
-    for char in message.upper():
-        if char in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
-            if char == "J":
-                char = "I"
-
-            text += char
-
+    text = clean_text(message)
     if len(text) % 2 != 0:
         raise ValueError("Ciphertext must contain an even number of letters.")
 
-    result = ""
-
-    for i in range(0, len(text), 2):
-        first = text[i]
-        second = text[i + 1]
-
-        row1, col1 = find_position(matrix, first)
-        row2, col2 = find_position(matrix, second)
-
-        # Same row: move left
-        if row1 == row2:
-            result += matrix[row1][(col1 - 1) % 5]
-            result += matrix[row2][(col2 - 1) % 5]
-
-        # Same column: move up
-        elif col1 == col2:
-            result += matrix[(row1 - 1) % 5][col1]
-            result += matrix[(row2 - 1) % 5][col2]
-
-        # Rectangle rule
-        else:
-            result += matrix[row1][col2]
-            result += matrix[row2][col1]
-
-    return result
+    pairs = [text[i:i + 2] for i in range(0, len(text), 2)]
+    return _process_pairs(matrix, pairs, -1)

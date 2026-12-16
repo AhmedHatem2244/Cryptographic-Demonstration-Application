@@ -1,3 +1,4 @@
+import time
 import customtkinter as ctk
 from tkinter import messagebox
 
@@ -156,9 +157,9 @@ class CryptoApp(ctk.CTk):
         except Exception as exc:
             self._set_output(box, f"Error: {exc}")
 
-    def _button(self, parent, text, command, color=None):
+    def _button(self, parent, text, command, color=None, width=145):
         ctk.CTkButton(
-            parent, text=text, height=40, width=145,
+            parent, text=text, height=40, width=width,
             command=command,
             fg_color=color or "#1D6FA5",
             hover_color="#245B80"
@@ -411,7 +412,8 @@ class CryptoApp(ctk.CTk):
         self._button(buttons, "Decrypt", decrypt, "#334155")
 
         ctk.CTkLabel(
-            p, text="The encrypted values are kept in memory while this application is open. They are not saved to a file.",
+            p,
+            text="The encrypted values are kept in memory while open. Tip: Click 'Generate RSA Keys' after encrypting, then click 'Decrypt' to test wrong-private-key failure.",
             text_color=self.MUTED, font=("Arial", 11), wraplength=850
         ).pack(anchor="w", padx=22, pady=(5, 18))
 
@@ -533,10 +535,26 @@ class CryptoApp(ctk.CTk):
 
             self._run(result, work)
 
+        def verify_expired():
+            def work():
+                if method.get() != "TOTP":
+                    raise ValueError("Select TOTP to simulate an expired / out-of-window code.")
+                code = entered.get().strip()
+                if not code:
+                    raise ValueError("Enter the TOTP code to verify.")
+                secret_bytes = secret.get().encode("utf-8")
+                if not secret_bytes:
+                    raise ValueError("Enter the shared secret.")
+                valid = verify_totp(code, secret_bytes, timestamp=int(time.time()) + 120)
+                return "TOTP verification successful." if valid else "Expired / out-of-window TOTP rejected (+120s)."
+
+            self._run(result, work)
+
         buttons = ctk.CTkFrame(p, fg_color="transparent")
         buttons.pack(anchor="w")
         self._button(buttons, "Generate Code", generate)
         self._button(buttons, "Verify Code", verify, "#334155")
+        self._button(buttons, "Verify Expired (+120s)", verify_expired, "#475569", width=180)
 
         ctk.CTkLabel(
             p,
