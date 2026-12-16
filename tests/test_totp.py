@@ -41,6 +41,30 @@ class TestTOTP(unittest.TestCase):
             )
         )
 
+    def test_verify_within_window_totp(self):
+        otp = generate_totp(self.secret, timestamp=59)
+
+        self.assertTrue(
+            verify_totp(
+                otp,
+                self.secret,
+                window=1,
+                timestamp=89
+            )
+        )
+
+    def test_verify_expired_out_of_window_totp(self):
+        otp = generate_totp(self.secret, timestamp=59)
+
+        self.assertFalse(
+            verify_totp(
+                otp,
+                self.secret,
+                window=1,
+                timestamp=150
+            )
+        )
+
     def test_invalid_secret(self):
         with self.assertRaises(ValueError):
             generate_totp(b"", timestamp=59)

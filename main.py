@@ -1,4 +1,6 @@
 
+import time
+
 from classical.caesar import encrypt_caesar, decrypt_caesar
 from classical.monoalphabetic import (
     encrypt_monoalphabetic,
@@ -42,17 +44,21 @@ def caesar_menu():
 
         if choice == "1":
             message = input("Enter your message: ")
-            shift = int(input("Enter shift value: "))
-
-            result = encrypt_caesar(message, shift)
-            print("Encrypted Message:", result)
+            try:
+                shift = int(input("Enter shift value: "))
+                result = encrypt_caesar(message, shift)
+                print("Encrypted Message:", result)
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
 
         elif choice == "2":
             message = input("Enter encrypted message: ")
-            shift = int(input("Enter shift value: "))
-
-            result = decrypt_caesar(message, shift)
-            print("Decrypted Message:", result)
+            try:
+                shift = int(input("Enter shift value: "))
+                result = decrypt_caesar(message, shift)
+                print("Decrypted Message:", result)
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
 
         elif choice == "0":
             break
@@ -77,15 +83,21 @@ def monoalphabetic_menu():
             message = input("Enter your message: ")
             key = input("Enter 26-character key: ")
 
-            result = encrypt_monoalphabetic(message, key)
-            print("Encrypted Message:", result)
+            try:
+                result = encrypt_monoalphabetic(message, key)
+                print("Encrypted Message:", result)
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
 
         elif choice == "2":
             message = input("Enter encrypted message: ")
             key = input("Enter 26-character key: ")
 
-            result = decrypt_monoalphabetic(message, key)
-            print("Decrypted Message:", result)
+            try:
+                result = decrypt_monoalphabetic(message, key)
+                print("Decrypted Message:", result)
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
 
         elif choice == "0":
             break
@@ -110,15 +122,21 @@ def playfair_menu():
             message = input("Enter your message: ")
             key = input("Enter keyword: ")
 
-            result = encrypt_playfair(message, key)
-            print("Encrypted Message:", result)
+            try:
+                result = encrypt_playfair(message, key)
+                print("Encrypted Message:", result)
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
 
         elif choice == "2":
             message = input("Enter encrypted message: ")
             key = input("Enter keyword: ")
 
-            result = decrypt_playfair(message, key)
-            print("Decrypted Message:", result)
+            try:
+                result = decrypt_playfair(message, key)
+                print("Decrypted Message:", result)
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
 
         elif choice == "0":
             break
@@ -141,17 +159,21 @@ def transposition_menu():
 
         if choice == "1":
             message = input("Enter your message: ")
-            rails = int(input("Enter number of rails: "))
-
-            result = encrypt_rail_fence(message, rails)
-            print("Encrypted Message:", result)
+            try:
+                rails = int(input("Enter number of rails: "))
+                result = encrypt_rail_fence(message, rails)
+                print("Encrypted Message:", result)
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
 
         elif choice == "2":
             message = input("Enter encrypted message: ")
-            rails = int(input("Enter number of rails: "))
-
-            result = decrypt_rail_fence(message, rails)
-            print("Decrypted Message:", result)
+            try:
+                rails = int(input("Enter number of rails: "))
+                result = decrypt_rail_fence(message, rails)
+                print("Decrypted Message:", result)
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
 
         elif choice == "0":
             break
@@ -176,15 +198,21 @@ def des_menu():
             message = input("Enter your message: ")
             key = input("Enter 8-character key: ")
 
-            result = encrypt_des(message, key)
-            print("Encrypted Message:", result)
+            try:
+                result = encrypt_des(message, key)
+                print("Encrypted Message:", result)
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
 
         elif choice == "2":
             message = input("Enter encrypted message: ")
             key = input("Enter 8-character key: ")
 
-            result = decrypt_des(message, key)
-            print("Decrypted Message:", result)
+            try:
+                result = decrypt_des(message, key)
+                print("Decrypted Message:", result)
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
 
         elif choice == "0":
             break
@@ -254,6 +282,7 @@ def rsa_menu():
             print("\n===== RSA ENCRYPTION =====")
             print("1. Encrypt")
             print("2. Decrypt")
+            print("3. Regenerate RSA Key Pair (Test Wrong Private Key)")
             print("0. Back to Main Menu")
 
             choice = input("Choose an option: ")
@@ -277,6 +306,10 @@ def rsa_menu():
 
                 except (ValueError, TypeError) as error:
                     print("Decryption failed:", error)
+
+            elif choice == "3":
+                private_key, public_key = generate_rsa_keys()
+                print("New RSA-2048 key pair generated for this session.")
 
             elif choice == "0":
                 break
@@ -306,6 +339,7 @@ def hybrid_menu():
         print("\n===== HYBRID ENCRYPTION =====")
         print("1. Encrypt")
         print("2. Decrypt")
+        print("3. Regenerate RSA Key Pair (Test Wrong Private Key)")
         print("0. Back to Main Menu")
 
         choice = input("Choose an option: ")
@@ -347,6 +381,13 @@ def hybrid_menu():
 
             except (ValueError, TypeError) as error:
                 print("Decryption failed:", error)
+
+        elif choice == "3":
+            try:
+                private_key, public_key = generate_rsa_keys()
+                print("New RSA-2048 key pair generated. Previously encrypted data is kept to test wrong-key failure.")
+            except Exception as error:
+                print("RSA key generation failed:", error)
 
         elif choice == "0":
             break
@@ -557,6 +598,7 @@ def totp_menu():
         print("\n===== TOTP AUTHENTICATION =====")
         print("1. Generate TOTP")
         print("2. Verify TOTP")
+        print("3. Verify Expired TOTP (Simulate +120s Out-of-Window)")
         print("0. Back to Main Menu")
 
         choice = input("Choose an option: ")
@@ -586,6 +628,25 @@ def totp_menu():
                     print("TOTP Verification Successful!")
                 else:
                     print("Invalid or expired TOTP!")
+
+            except (ValueError, TypeError) as error:
+                print("Error:", error)
+
+        elif choice == "3":
+            entered_otp = input("Enter TOTP: ")
+
+            try:
+                if verify_totp(
+                    entered_otp,
+                    secret,
+                    interval=30,
+                    digits=6,
+                    window=1,
+                    timestamp=int(time.time()) + 120
+                ):
+                    print("TOTP Verification Successful!")
+                else:
+                    print("Expired / out-of-window TOTP rejected (+120s)!")
 
             except (ValueError, TypeError) as error:
                 print("Error:", error)
