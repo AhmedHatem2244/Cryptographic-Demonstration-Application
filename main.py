@@ -4,6 +4,7 @@ from classical.caesar import decrypt_caesar, encrypt_caesar
 from classical.monoalphabetic import decrypt_monoalphabetic, encrypt_monoalphabetic
 from classical.playfair import decrypt_playfair, encrypt_playfair
 from classical.transposition import decrypt_rail_fence, encrypt_rail_fence
+from classical.vigenere import decrypt_vigenere, encrypt_vigenere
 from modern.aes_gcm import decrypt_aes_gcm, encrypt_aes_gcm, generate_aes_key
 from modern.des import decrypt_des, encrypt_des
 from modern.hmac_sha256 import generate_hmac, verify_hmac
@@ -37,7 +38,7 @@ def _run_menu(title, options):
 
 
 def _cipher_menu(title, encrypt, decrypt, key_prompt, convert_key=str):
-    """Menu shared by the five encrypt/decrypt ciphers with a typed key."""
+    """Menu shared by the encrypt/decrypt ciphers with a typed key."""
 
     def make_handler(function, message_prompt, result_label):
         def handler():
@@ -68,6 +69,11 @@ def monoalphabetic_menu():
 
 def playfair_menu():
     _cipher_menu("PLAYFAIR CIPHER", encrypt_playfair, decrypt_playfair,
+                 "Enter keyword: ")
+
+
+def vigenere_menu():
+    _cipher_menu("VIGENÈRE CIPHER", encrypt_vigenere, decrypt_vigenere,
                  "Enter keyword: ")
 
 
@@ -333,6 +339,7 @@ MENUS = [
     ("Caesar Cipher", caesar_menu),
     ("Monoalphabetic Cipher", monoalphabetic_menu),
     ("Playfair Cipher", playfair_menu),
+    ("Vigenère Cipher", vigenere_menu),
     ("Transposition Cipher", transposition_menu),
     ("DES Encryption", des_menu),
     ("AES-GCM Encryption", aes_gcm_menu),

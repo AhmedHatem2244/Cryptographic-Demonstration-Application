@@ -4,6 +4,7 @@ import customtkinter as ctk
 from classical.caesar import encrypt_caesar, decrypt_caesar
 from classical.monoalphabetic import encrypt_monoalphabetic, decrypt_monoalphabetic
 from classical.playfair import encrypt_playfair, decrypt_playfair
+from classical.vigenere import encrypt_vigenere, decrypt_vigenere
 from classical.transposition import encrypt_rail_fence, decrypt_rail_fence
 
 from modern.des import encrypt_des, decrypt_des
@@ -206,7 +207,7 @@ class CryptoApp(ctk.CTk):
         ).pack(anchor="w", padx=22, pady=(20, 12))
 
         cards = [
-            ("🔐  Classical Ciphers", "Caesar, Monoalphabetic, Playfair, Rail Fence", "classical"),
+            ("🔐  Classical Ciphers", "Caesar, Monoalphabetic, Playfair, Vigenère, Rail Fence", "classical"),
             ("🛡  Modern Encryption", "DES, AES-GCM and RSA-OAEP", "modern"),
             ("🔄  Hybrid Encryption", "AES-GCM with RSA-OAEP key protection", "hybrid"),
             ("#️⃣  Hashing & HMAC", "SHA-256 and HMAC-SHA256", "hashing"),
@@ -237,10 +238,10 @@ class CryptoApp(ctk.CTk):
         p = self._panel()
 
         algorithm = self._option_menu(
-            p, "Algorithm", ["Caesar", "Monoalphabetic", "Playfair", "Rail Fence"]
+            p, "Algorithm", ["Caesar", "Monoalphabetic", "Playfair", "Vigenère", "Rail Fence"]
         )
         message = self._message_box(p, "Message", 100)
-        key = self._field(p, "Key / Parameter", "Caesar shift / 26-letter substitution key / Playfair keyword / Rail count")
+        key = self._field(p, "Key / Parameter", "Caesar shift / 26-letter key / Playfair or Vigenère keyword / Rail count")
 
         result = self._output(p, 115)
 
@@ -256,6 +257,8 @@ class CryptoApp(ctk.CTk):
                                        "Enter the 26-character key.", str),
                     "Playfair": (encrypt_playfair, decrypt_playfair,
                                  "Enter the Playfair keyword.", str),
+                    "Vigenère": (encrypt_vigenere, decrypt_vigenere,
+                                 "Enter the Vigenère keyword.", str),
                     "Rail Fence": (encrypt_rail_fence, decrypt_rail_fence,
                                    "Enter the number of rails.", int),
                 }
