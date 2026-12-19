@@ -2,7 +2,7 @@
 
 A standalone Python application for the **Security of Information Systems** course project, providing both a desktop GUI (`customtkinter`) and an interactive terminal interface to demonstrate classical ciphers, modern symmetric/asymmetric encryption, hybrid encryption, cryptographic hashing, HMAC, and one-time passwords (OTP, HOTP, TOTP).
 
-> **Educational Disclaimer:** Classical ciphers (Caesar, Monoalphabetic, Playfair, Rail Fence) and DES are implemented strictly for educational demonstration and are not secure for real-world data protection. Use only test data—never enter or commit real keys, passwords, or secrets.
+> **Educational Disclaimer:** Classical ciphers (Caesar, Monoalphabetic, Playfair, Vigenère, Rail Fence) and DES are implemented strictly for educational demonstration and are not secure for real-world data protection. Use only test data—never enter or commit real keys, passwords, or secrets.
 
 ---
 
@@ -10,7 +10,7 @@ A standalone Python application for the **Security of Information Systems** cour
 
 | Stage | Category | Algorithms & Modules |
 | :--- | :--- | :--- |
-| **1 & 2** | **Classical Ciphers** (manual, no crypto libraries) | Caesar (`classical/caesar.py`), Monoalphabetic (`classical/monoalphabetic.py`), Playfair (`classical/playfair.py`), Rail Fence Transposition (`classical/transposition.py`) |
+| **1 & 2** | **Classical Ciphers** (manual, no crypto libraries) | Caesar (`classical/caesar.py`), Monoalphabetic (`classical/monoalphabetic.py`), Playfair (`classical/playfair.py`), Vigenère (`classical/vigenere.py`), Rail Fence Transposition (`classical/transposition.py`) |
 | **1 & 2** | **Symmetric Block Ciphers** | Manual 16-round Feistel DES in CBC mode (`modern/des.py`), AES-128-GCM via `cryptography` (`modern/aes_gcm.py`) |
 | **3** | **Asymmetric & Hybrid Encryption** | RSA-2048 with OAEP + SHA-256 (`modern/rsa.py`), Hybrid AES-GCM + RSA-OAEP key wrapping (`modern/hybrid.py`) |
 | **4** | **Hashing & Message Authentication** | SHA-256 (`modern/sha256.py`), HMAC-SHA256 with constant-time verification (`modern/hmac_sha256.py`) |

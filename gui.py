@@ -1,14 +1,12 @@
 import time
 import customtkinter as ctk
-from tkinter import messagebox
 
-# Classical algorithms
 from classical.caesar import encrypt_caesar, decrypt_caesar
 from classical.monoalphabetic import encrypt_monoalphabetic, decrypt_monoalphabetic
 from classical.playfair import encrypt_playfair, decrypt_playfair
+from classical.vigenere import encrypt_vigenere, decrypt_vigenere
 from classical.transposition import encrypt_rail_fence, decrypt_rail_fence
 
-# Modern algorithms
 from modern.des import encrypt_des, decrypt_des
 from modern.aes_gcm import generate_aes_key, encrypt_aes_gcm, decrypt_aes_gcm
 from modern.rsa import generate_rsa_keys, encrypt_rsa, decrypt_rsa
@@ -165,15 +163,33 @@ class CryptoApp(ctk.CTk):
             hover_color="#245B80"
         ).pack(side="left", padx=(22, 0), pady=12)
 
+    def _option_menu(self, parent, label, values):
+        self._label(parent, label)
+        menu = ctk.CTkOptionMenu(parent, values=values, height=38)
+        menu.pack(anchor="w", padx=22, pady=(0, 8))
+        return menu
+
+    def _field(self, parent, label, placeholder=""):
+        self._label(parent, label)
+        return self._entry(parent, placeholder)
+
+    def _message_box(self, parent, label, height):
+        self._label(parent, label)
+        return self._textbox(parent, height)
+
+    def _note(self, parent, text, wraplength, pady, justify=None):
+        kwargs = {"justify": justify} if justify else {}
+        ctk.CTkLabel(
+            parent, text=text, text_color=self.MUTED, font=("Arial", 11),
+            wraplength=wraplength, **kwargs
+        ).pack(anchor="w", padx=22, pady=pady)
+
     def show_page(self, page):
         self._clear()
         pages = {
-            "dashboard": self.dashboard_page,
-            "classical": self.classical_page,
-            "modern": self.modern_page,
-            "hybrid": self.hybrid_page,
-            "hashing": self.hashing_page,
-            "auth": self.auth_page,
+            "dashboard": self.dashboard_page, "classical": self.classical_page,
+            "modern": self.modern_page, "hybrid": self.hybrid_page,
+            "hashing": self.hashing_page, "auth": self.auth_page,
         }
         pages[page]()
 
@@ -191,7 +207,7 @@ class CryptoApp(ctk.CTk):
         ).pack(anchor="w", padx=22, pady=(20, 12))
 
         cards = [
-            ("🔐  Classical Ciphers", "Caesar, Monoalphabetic, Playfair, Rail Fence", "classical"),
+            ("🔐  Classical Ciphers", "Caesar, Monoalphabetic, Playfair, Vigenère, Rail Fence", "classical"),
             ("🛡  Modern Encryption", "DES, AES-GCM and RSA-OAEP", "modern"),
             ("🔄  Hybrid Encryption", "AES-GCM with RSA-OAEP key protection", "hybrid"),
             ("#️⃣  Hashing & HMAC", "SHA-256 and HMAC-SHA256", "hashing"),
@@ -221,49 +237,39 @@ class CryptoApp(ctk.CTk):
         self._header("Classical Ciphers", "Choose an algorithm, enter its key, and encrypt or decrypt.")
         p = self._panel()
 
-        self._label(p, "Algorithm")
-        algorithm = ctk.CTkOptionMenu(
-            p, values=["Caesar", "Monoalphabetic", "Playfair", "Rail Fence"],
-            height=38
+        algorithm = self._option_menu(
+            p, "Algorithm", ["Caesar", "Monoalphabetic", "Playfair", "Vigenère", "Rail Fence"]
         )
-        algorithm.pack(anchor="w", padx=22, pady=(0, 8))
-
-        self._label(p, "Message")
-        message = self._textbox(p, 100)
-
-        self._label(p, "Key / Parameter")
-        key = self._entry(p, "Caesar shift / 26-letter substitution key / Playfair keyword / Rail count")
+        message = self._message_box(p, "Message", 100)
+        key = self._field(p, "Key / Parameter", "Caesar shift / 26-letter key / Playfair or Vigenère keyword / Rail count")
 
         result = self._output(p, 115)
 
         def execute(mode):
             def work():
                 text = self._read(message)
-                selected = algorithm.get()
-                raw_key = key.get().strip()
                 if not text:
                     raise ValueError("Please enter a message.")
-
-                if selected == "Caesar":
-                    if not raw_key:
-                        raise ValueError("Enter the shift value.")
-                    k = int(raw_key)
-                    return encrypt_caesar(text, k) if mode == "encrypt" else decrypt_caesar(text, k)
-
-                if selected == "Monoalphabetic":
-                    if not raw_key:
-                        raise ValueError("Enter the 26-character key.")
-                    return encrypt_monoalphabetic(text, raw_key) if mode == "encrypt" else decrypt_monoalphabetic(text, raw_key)
-
-                if selected == "Playfair":
-                    if not raw_key:
-                        raise ValueError("Enter the Playfair keyword.")
-                    return encrypt_playfair(text, raw_key) if mode == "encrypt" else decrypt_playfair(text, raw_key)
-
+                algorithms = {
+                    "Caesar": (encrypt_caesar, decrypt_caesar,
+                               "Enter the shift value.", int),
+                    "Monoalphabetic": (encrypt_monoalphabetic, decrypt_monoalphabetic,
+                                       "Enter the 26-character key.", str),
+                    "Playfair": (encrypt_playfair, decrypt_playfair,
+                                 "Enter the Playfair keyword.", str),
+                    "Vigenère": (encrypt_vigenere, decrypt_vigenere,
+                                 "Enter the Vigenère keyword.", str),
+                    "Rail Fence": (encrypt_rail_fence, decrypt_rail_fence,
+                                   "Enter the number of rails.", int),
+                }
+                encrypt, decrypt, error, convert = algorithms.get(
+                    algorithm.get(), algorithms["Rail Fence"]
+                )
+                raw_key = key.get().strip()
                 if not raw_key:
-                    raise ValueError("Enter the number of rails.")
-                rails = int(raw_key)
-                return encrypt_rail_fence(text, rails) if mode == "encrypt" else decrypt_rail_fence(text, rails)
+                    raise ValueError(error)
+                function = encrypt if mode == "encrypt" else decrypt
+                return function(text, convert(raw_key))
             self._run(result, work)
 
         buttons = ctk.CTkFrame(p, fg_color="transparent")
@@ -271,11 +277,7 @@ class CryptoApp(ctk.CTk):
         self._button(buttons, "Encrypt", lambda: execute("encrypt"))
         self._button(buttons, "Decrypt", lambda: execute("decrypt"), "#334155")
 
-        ctk.CTkLabel(
-            p,
-            text="Note: Use the same key and algorithm for decryption. Playfair applies its normal digraph preparation rules.",
-            text_color=self.MUTED, font=("Arial", 11), wraplength=850
-        ).pack(anchor="w", padx=22, pady=(0, 18))
+        self._note(p, "Note: Use the same key and algorithm for decryption. Playfair applies its normal digraph preparation rules.", 850, (0, 18))
 
     # ---------- Modern encryption ----------
 
@@ -283,20 +285,10 @@ class CryptoApp(ctk.CTk):
         self._header("Modern Encryption", "DES, AES-GCM and RSA encryption demonstrations.")
         p = self._panel()
 
-        self._label(p, "Algorithm")
-        algorithm = ctk.CTkOptionMenu(
-            p, values=["DES", "AES-GCM", "RSA-OAEP"], height=38
-        )
-        algorithm.pack(anchor="w", padx=22, pady=(0, 8))
-
-        self._label(p, "Message / Ciphertext")
-        message = self._textbox(p, 85)
-
-        self._label(p, "Key")
-        key = self._entry(p, "DES: 8-character key | AES: 32 hex characters | RSA decrypt: ciphertext HEX")
-
-        self._label(p, "Nonce (AES-GCM only)")
-        nonce = self._entry(p, "Paste nonce HEX for AES-GCM decryption")
+        algorithm = self._option_menu(p, "Algorithm", ["DES", "AES-GCM", "RSA-OAEP"])
+        message = self._message_box(p, "Message / Ciphertext", 85)
+        key = self._field(p, "Key", "DES: 8-character key | AES: 32 hex characters | RSA decrypt: ciphertext HEX")
+        nonce = self._field(p, "Nonce (AES-GCM only)", "Paste nonce HEX for AES-GCM decryption")
 
         result = self._output(p, 145)
 
@@ -350,11 +342,7 @@ class CryptoApp(ctk.CTk):
         self._button(controls, "Encrypt", lambda: execute("encrypt"))
         self._button(controls, "Decrypt", lambda: execute("decrypt"), "#334155")
 
-        ctk.CTkLabel(
-            p,
-            text="AES-GCM encryption generates a fresh key and nonce. Save both values with the ciphertext to decrypt later. RSA uses the key pair generated in this page during the current app session.",
-            text_color=self.MUTED, font=("Arial", 11), wraplength=900, justify="left"
-        ).pack(anchor="w", padx=22, pady=(4, 18))
+        self._note(p, "AES-GCM encryption generates a fresh key and nonce. Save both values with the ciphertext to decrypt later. RSA uses the key pair generated in this page during the current app session.", 900, (4, 18), justify="left")
 
     # ---------- Hybrid encryption ----------
 
@@ -375,8 +363,7 @@ class CryptoApp(ctk.CTk):
             except Exception as exc:
                 status.configure(text=f"Key generation failed: {exc}", text_color="#F87171")
 
-        self._label(p, "Message")
-        message = self._textbox(p, 100)
+        message = self._message_box(p, "Message", 100)
         result = self._output(p, 180)
 
         def encrypt():
@@ -411,11 +398,7 @@ class CryptoApp(ctk.CTk):
         self._button(buttons, "Encrypt", encrypt)
         self._button(buttons, "Decrypt", decrypt, "#334155")
 
-        ctk.CTkLabel(
-            p,
-            text="The encrypted values are kept in memory while open. Tip: Click 'Generate RSA Keys' after encrypting, then click 'Decrypt' to test wrong-private-key failure.",
-            text_color=self.MUTED, font=("Arial", 11), wraplength=850
-        ).pack(anchor="w", padx=22, pady=(5, 18))
+        self._note(p, "The encrypted values are kept in memory while open. Tip: Click 'Generate RSA Keys' after encrypting, then click 'Decrypt' to test wrong-private-key failure.", 850, (5, 18))
 
     # ---------- Hashing and HMAC ----------
 
@@ -423,21 +406,12 @@ class CryptoApp(ctk.CTk):
         self._header("Hashing & HMAC", "Generate SHA-256 hashes and create or verify HMAC-SHA256.")
         p = self._panel()
 
-        self._label(p, "Operation")
-        operation = ctk.CTkOptionMenu(
-            p, values=["SHA-256 Hash", "Generate HMAC", "Verify HMAC"],
-            height=38
+        operation = self._option_menu(
+            p, "Operation", ["SHA-256 Hash", "Generate HMAC", "Verify HMAC"]
         )
-        operation.pack(anchor="w", padx=22, pady=(0, 8))
-
-        self._label(p, "Message")
-        message = self._textbox(p, 90)
-
-        self._label(p, "Secret key (for HMAC)")
-        secret = self._entry(p, "Enter secret key")
-
-        self._label(p, "Received HMAC (for verification)")
-        received = self._entry(p, "Paste received HMAC HEX")
+        message = self._message_box(p, "Message", 90)
+        secret = self._field(p, "Secret key (for HMAC)", "Enter secret key")
+        received = self._field(p, "Received HMAC (for verification)", "Paste received HMAC HEX")
 
         result = self._output(p, 110)
 
@@ -462,20 +436,10 @@ class CryptoApp(ctk.CTk):
         self._header("Authentication", "Generate and verify OTP, HOTP and TOTP codes.")
         p = self._panel()
 
-        self._label(p, "Authentication method")
-        method = ctk.CTkOptionMenu(
-            p, values=["OTP", "HOTP", "TOTP"], height=38
-        )
-        method.pack(anchor="w", padx=22, pady=(0, 8))
-
-        self._label(p, "Secret key (HOTP / TOTP)")
-        secret = self._entry(p, "Enter a shared secret")
-
-        self._label(p, "OTP length (OTP only)")
-        length = self._entry(p, "Default: 6")
-
-        self._label(p, "OTP / code to verify")
-        entered = self._entry(p, "Enter generated or received code")
+        method = self._option_menu(p, "Authentication method", ["OTP", "HOTP", "TOTP"])
+        secret = self._field(p, "Secret key (HOTP / TOTP)", "Enter a shared secret")
+        length = self._field(p, "OTP length (OTP only)", "Default: 6")
+        entered = self._field(p, "OTP / code to verify", "Enter generated or received code")
 
         result = self._output(p, 125)
 
@@ -556,11 +520,7 @@ class CryptoApp(ctk.CTk):
         self._button(buttons, "Verify Code", verify, "#334155")
         self._button(buttons, "Verify Expired (+120s)", verify_expired, "#475569", width=180)
 
-        ctk.CTkLabel(
-            p,
-            text="For HOTP and TOTP, the sender and verifier must share the same secret. TOTP is time-based and may expire; use the same secret when generating and verifying.",
-            text_color=self.MUTED, font=("Arial", 11), wraplength=900, justify="left"
-        ).pack(anchor="w", padx=22, pady=(5, 18))
+        self._note(p, "For HOTP and TOTP, the sender and verifier must share the same secret. TOTP is time-based and may expire; use the same secret when generating and verifying.", 900, (5, 18), justify="left")
 
 
 if __name__ == "__main__":

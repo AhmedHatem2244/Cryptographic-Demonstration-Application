@@ -1,47 +1,17 @@
-
 def validate_key(key):
-    if not isinstance(key, int):
-        raise ValueError("Key must be an integer.")
-
+    if isinstance(key, bool) or not isinstance(key, int):
+        raise TypeError("Key must be an integer.")
     if key < 2:
         raise ValueError("Key must be at least 2.")
-
     return key
 
 
-def encrypt_rail_fence(message, key):
-    key = validate_key(key)
-
-    rails = [""] * key
-
-    row = 0
-    direction = 1
-
-    for char in message:
-        rails[row] += char
-
-        if row == 0:
-            direction = 1
-        elif row == key - 1:
-            direction = -1
-
-        row += direction
-
-    return "".join(rails)
-
-
-def decrypt_rail_fence(ciphertext, key):
-    key = validate_key(key)
-
-    if not ciphertext:
-        return ""
-
-    # Find the rail pattern used during encryption
+def create_pattern(length, key):
     pattern = []
     row = 0
     direction = 1
 
-    for char in ciphertext:
+    for _ in range(length):
         pattern.append(row)
 
         if row == 0:
@@ -51,26 +21,51 @@ def decrypt_rail_fence(ciphertext, key):
 
         row += direction
 
-    # Count how many characters belong to each rail
+    return pattern
+
+
+def encrypt_rail_fence(message, key):
+    key = validate_key(key)
+
+    if not isinstance(message, str):
+        raise TypeError("Message must be a string.")
+
+    rails = [""] * key
+    pattern = create_pattern(len(message), key)
+
+    for char, row in zip(message, pattern):
+        rails[row] += char
+
+    return "".join(rails)
+
+
+def decrypt_rail_fence(ciphertext, key):
+    key = validate_key(key)
+
+    if not isinstance(ciphertext, str):
+        raise TypeError("Ciphertext must be a string.")
+
+    if not ciphertext:
+        return ""
+
+    pattern = create_pattern(len(ciphertext), key)
+
     rail_counts = [0] * key
+    for row in pattern:
+        rail_counts[row] += 1
 
-    for rail in pattern:
-        rail_counts[rail] += 1
-
-    # Divide ciphertext into the original rails
     rails = []
     position = 0
 
     for count in rail_counts:
-        rails.append(list(ciphertext[position:position + count]))
+        rails.append(ciphertext[position:position + count])
         position += count
 
-    # Read the rails following the original zigzag pattern
     rail_positions = [0] * key
     result = ""
 
-    for rail in pattern:
-        result += rails[rail][rail_positions[rail]]
-        rail_positions[rail] += 1
+    for row in pattern:
+        result += rails[row][rail_positions[row]]
+        rail_positions[row] += 1
 
     return result
